@@ -254,7 +254,8 @@ if ($aviso !== '' && !$erros) {
   <?php endif; ?>
 </div>
 
-<div class="adm-colunas">
+<?php /* Viagem nova não tem a coluna de acompanhamento: o formulário usa a largura toda. */ ?>
+<div class="<?= $viagem ? 'adm-colunas' : 'adm-unica' ?>">
 
   <!-- ================= FORMULÁRIO ================= -->
   <section class="adm-card">
@@ -268,7 +269,7 @@ if ($aviso !== '' && !$erros) {
         <div class="adm-field">
           <label for="codigo">Código da viagem</label>
           <input type="text" id="codigo" name="codigo" class="form-control mono"
-                 placeholder="deixe em branco para gerar" value="<?= h($f['codigo']) ?>">
+                 placeholder="vazio = automático" value="<?= h($f['codigo']) ?>">
           <small>É o que o contratante digita para acompanhar.</small>
         </div>
 
@@ -285,7 +286,7 @@ if ($aviso !== '' && !$erros) {
           <small>Só ele enxerga e opera esta viagem no celular.</small>
         </div>
 
-        <div class="adm-field">
+        <div class="adm-field linha-inteira">
           <label for="contratante_nome">Contratante</label>
           <input type="text" id="contratante_nome" name="contratante_nome" class="form-control"
                  value="<?= h($f['contratante_nome']) ?>" required>
@@ -296,6 +297,13 @@ if ($aviso !== '' && !$erros) {
           <input type="tel" id="contratante_fone" name="contratante_fone" class="form-control"
                  placeholder="(11) 96910-4308" value="<?= h($f['contratante_fone']) ?>">
           <small>É para cá que o motorista manda a localização.</small>
+        </div>
+
+        <div class="adm-field">
+          <label for="previsao_carregamento">Previsão de carregamento</label>
+          <input type="datetime-local" id="previsao_carregamento" name="previsao_carregamento"
+                 class="form-control" value="<?= h($f['previsao_carregamento']) ?>">
+          <small>Com ela o contratante já vê a previsão de chegada.</small>
         </div>
 
         <div class="adm-field">
@@ -339,12 +347,6 @@ if ($aviso !== '' && !$erros) {
           <label for="carga">Carga</label>
           <input type="text" id="carga" name="carga" class="form-control"
                  placeholder="Carga paletizada — 24 pallets" value="<?= h($f['carga']) ?>">
-        </div>
-
-        <div class="adm-field">
-          <label for="previsao_carregamento">Previsão de carregamento</label>
-          <input type="datetime-local" id="previsao_carregamento" name="previsao_carregamento"
-                 class="form-control" value="<?= h($f['previsao_carregamento']) ?>">
         </div>
       </div>
 

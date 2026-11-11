@@ -1190,6 +1190,7 @@ a{ text-decoration:none; }
 .adm-card-estreito{ max-width:520px; }
 .adm-colunas{ display:grid; grid-template-columns:minmax(0,1.15fr) minmax(0,1fr); gap:1.4rem; align-items:start; }
 @media (max-width:991.98px){ .adm-colunas{ grid-template-columns:1fr; } }
+.adm-unica{ max-width:880px; }
 
 .adm-grid{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:1rem; }
 @media (max-width:575.98px){ .adm-grid{ grid-template-columns:1fr; } }
@@ -1279,7 +1280,7 @@ a{ text-decoration:none; }
 .adm-tabela tr.inativo td{ opacity:.55; }
 .adm-tabela small{ display:block; color:var(--muted); font-size:.82rem; }
 .adm-tabela small.destaque{ color:var(--cyan-600); font-weight:600; }
-.adm-codigo{ font-family:var(--mono); font-weight:500; color:var(--cyan-600); }
+.adm-codigo{ font-family:var(--mono); font-weight:500; color:var(--cyan-600); white-space:nowrap; }
 .adm-codigo:hover{ color:var(--navy-800); }
 .col-acoes{ white-space:nowrap; }
 .col-acoes a, .col-acoes .link-btn{
