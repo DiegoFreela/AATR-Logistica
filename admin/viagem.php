@@ -335,7 +335,7 @@ if ($aviso !== '' && !$erros) {
                  min="0" step="0.5" value="<?= h($f['peso_t']) ?>">
         </div>
 
-        <div class="adm-field col-2">
+        <div class="adm-field linha-inteira">
           <label for="carga">Carga</label>
           <input type="text" id="carga" name="carga" class="form-control"
                  placeholder="Carga paletizada — 24 pallets" value="<?= h($f['carga']) ?>">

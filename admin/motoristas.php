@@ -131,7 +131,7 @@ if ($erros) {
       <input type="hidden" name="acao" value="salvar">
 
       <div class="adm-grid">
-        <div class="adm-field col-2">
+        <div class="adm-field linha-inteira">
           <label for="nome">Nome</label>
           <input type="text" id="nome" name="nome" class="form-control" value="<?= h($f['nome']) ?>" required>
         </div>
