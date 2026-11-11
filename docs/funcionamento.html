@@ -1,0 +1,446 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sistema de Viagens AATR</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@600;700;800&family=Barlow:ital,wght@0,400;0,500;0,600;1,500&family=Barlow+Semi+Condensed:wght@500;600&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+/* Layout: coluna de leitura com sumário fixo à esquerda no desktop; cores e fontes do site da AATR */
+:root{
+  --bg:#F4F8FB; --paper:#FFFFFF; --ink:#0F2436; --muted:#566E82; --line:#D9E4EC;
+  --navy:#0A2540; --accent:#0E86A8; --accent-soft:#E2F3F8;
+  --ok:#1C7C4A; --ok-soft:#E3F3EA; --warn:#9A5B00; --warn-soft:#FBF0DC; --bad:#A6322B; --bad-soft:#F8E5E3;
+  --code-bg:#EEF3F7;
+  --display:'Saira Condensed', 'Arial Narrow', system-ui, sans-serif;
+  --body:'Barlow', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --util:'Barlow Semi Condensed', system-ui, sans-serif;
+  --mono:'JetBrains Mono', ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#071726; --paper:#0C2136; --ink:#E4EEF5; --muted:#93A9BB; --line:#1E3A55;
+  --navy:#BFE4F2; --accent:#4CC6E8; --accent-soft:#0F3449;
+  --ok:#6FD39C; --ok-soft:#113626; --warn:#F0B95C; --warn-soft:#3A2A0E; --bad:#F09088; --bad-soft:#3D1A18;
+  --code-bg:#0A1C2E; color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#071726; --paper:#0C2136; --ink:#E4EEF5; --muted:#93A9BB; --line:#1E3A55;
+  --navy:#BFE4F2; --accent:#4CC6E8; --accent-soft:#0F3449;
+  --ok:#6FD39C; --ok-soft:#113626; --warn:#F0B95C; --warn-soft:#3A2A0E; --bad:#F09088; --bad-soft:#3D1A18;
+  --code-bg:#0A1C2E; color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.6;
+  padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px))}
+.wrap{max-width:1120px;margin:0 auto;display:grid;grid-template-columns:220px minmax(0,1fr);gap:48px;padding-block:48px 80px}
+@media (max-width:900px){.wrap{grid-template-columns:minmax(0,1fr);gap:24px;padding-block:28px 56px}}
+
+nav.toc{position:sticky;top:24px;align-self:start;font-family:var(--util);font-size:.95rem}
+nav.toc .marca{font-family:var(--display);font-weight:800;font-size:1.6rem;color:var(--navy);letter-spacing:.02em;line-height:1}
+nav.toc .marca small{display:block;font-family:var(--util);font-weight:500;font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-top:6px}
+nav.toc ol{list-style:none;padding:0;margin:22px 0 0;display:grid;gap:2px;counter-reset:t}
+nav.toc a{display:block;padding:5px 10px;border-radius:6px;color:var(--muted);text-decoration:none;counter-increment:t}
+nav.toc a::before{content:counter(t) ". ";font-family:var(--mono);font-size:.78rem;opacity:.7}
+nav.toc a:hover,nav.toc a:focus-visible{background:var(--accent-soft);color:var(--ink);outline:none}
+@media (max-width:900px){nav.toc{position:static}nav.toc ol{grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}}
+
+main{min-width:0;display:grid;gap:56px}
+header.capa{display:grid;gap:14px;padding-bottom:28px;border-bottom:1px solid var(--line)}
+.eyebrow{font-family:var(--util);font-weight:600;font-size:.82rem;letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+h1,h2,h3{font-family:var(--display);color:var(--navy);text-wrap:balance;letter-spacing:-.005em;margin:0}
+h1{font-size:clamp(2.2rem,5vw,3.3rem);font-weight:800;line-height:1.02}
+h2{font-size:2rem;font-weight:700;line-height:1.1}
+h3{font-size:1.3rem;font-weight:700;margin-top:8px}
+p,ul,ol{margin:0}
+.lead{font-size:1.15rem;color:var(--muted);max-width:62ch}
+section{display:grid;gap:16px;scroll-margin-top:24px}
+section > p, section > ul, section > ol{max-width:68ch}
+ul.limpa{padding-left:1.1em;display:grid;gap:6px}
+a{color:var(--accent)}
+code,.mono{font-family:var(--mono);font-size:.86em;background:var(--code-bg);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+.meta{font-family:var(--util);font-size:.9rem;color:var(--muted);display:flex;flex-wrap:wrap;gap:6px 18px}
+
+/* três papéis */
+.papeis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+@media (max-width:760px){.papeis{grid-template-columns:minmax(0,1fr)}}
+.papel{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:18px;display:grid;gap:8px;align-content:start}
+.papel .quem{font-family:var(--display);font-weight:700;font-size:1.35rem;color:var(--navy)}
+.papel .onde{font-family:var(--mono);font-size:.78rem;color:var(--accent)}
+.papel p{font-size:.97rem}
+
+/* passos numerados (sequência real) */
+ol.passos{list-style:none;padding:0;display:grid;gap:12px;counter-reset:p;max-width:68ch}
+ol.passos li{counter-increment:p;display:grid;grid-template-columns:34px minmax(0,1fr);gap:12px}
+ol.passos li::before{content:counter(p);width:30px;height:30px;border-radius:50%;background:var(--navy);color:var(--bg);
+  font-family:var(--display);font-weight:700;display:grid;place-items:center;font-size:1rem;margin-top:1px}
+ol.passos b{color:var(--navy)}
+
+/* máquina de status */
+.fluxo{overflow-x:auto;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:22px}
+.fluxo-linha{display:flex;align-items:center;gap:10px;min-width:640px}
+.est{font-family:var(--util);font-weight:600;padding:8px 14px;border-radius:999px;white-space:nowrap;border:1.5px solid}
+.est.ag{color:var(--warn);background:var(--warn-soft);border-color:var(--warn)}
+.est.ev{color:var(--accent);background:var(--accent-soft);border-color:var(--accent)}
+.est.co{color:var(--ok);background:var(--ok-soft);border-color:var(--ok)}
+.est.ca{color:var(--bad);background:var(--bad-soft);border-color:var(--bad)}
+.seta{flex:1;min-width:90px;text-align:center;font-family:var(--util);font-size:.82rem;color:var(--muted);border-bottom:1.5px solid var(--muted);position:relative;padding-bottom:4px;line-height:1.25}
+.seta::after{content:"";position:absolute;right:-1px;bottom:-5px;border:4.5px solid transparent;border-left:7px solid var(--muted)}
+.fluxo-notas{margin-top:18px;display:grid;gap:6px;font-size:.93rem;color:var(--muted);min-width:0}
+
+/* tabelas */
+.tabela{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--paper)}
+table{border-collapse:collapse;width:100%;font-size:.95rem}
+th,td{text-align:left;vertical-align:top;padding:10px 14px;border-bottom:1px solid var(--line)}
+tr:last-child td{border-bottom:0}
+th{font-family:var(--util);font-weight:600;font-size:.82rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);background:var(--bg)}
+td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.sim{color:var(--ok);font-weight:600}.nao{color:var(--bad);font-weight:600}
+
+/* mensagem de WhatsApp */
+.duas{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,340px);gap:24px;align-items:start}
+@media (max-width:760px){.duas{grid-template-columns:minmax(0,1fr)}}
+.zap{background:var(--ok-soft);border:1px solid var(--line);border-radius:12px 12px 12px 2px;padding:14px 16px;font-family:var(--mono);font-size:.8rem;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--ink)}
+.legenda{font-family:var(--util);font-size:.85rem;color:var(--muted);margin-top:6px}
+
+/* avisos */
+.nota{border-left:3px solid var(--accent);background:var(--accent-soft);padding:12px 16px;border-radius:0 8px 8px 0;max-width:68ch}
+.nota.atencao{border-color:var(--warn);background:var(--warn-soft)}
+.nota b{color:var(--navy)}
+
+pre.bloco{background:var(--code-bg);border:1px solid var(--line);border-radius:10px;padding:14px 16px;overflow-x:auto;font-family:var(--mono);font-size:.82rem;line-height:1.55;margin:0}
+pre.bloco code{background:none;padding:0}
+footer{font-family:var(--util);font-size:.88rem;color:var(--muted);border-top:1px solid var(--line);padding-top:18px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<nav class="toc" aria-label="Sumário">
+  <div class="marca">AATR<small>Sistema de viagens</small></div>
+  <ol>
+    <li><a href="#visao">Visão geral</a></li>
+    <li><a href="#ciclo">Ciclo da viagem</a></li>
+    <li><a href="#gestor">Gestor</a></li>
+    <li><a href="#motorista">Motorista</a></li>
+    <li><a href="#contratante">Contratante</a></li>
+    <li><a href="#calculos">Distância e previsão</a></li>
+    <li><a href="#regras">Regras do servidor</a></li>
+    <li><a href="#seguranca">Segurança</a></li>
+    <li><a href="#instalacao">Instalação</a></li>
+    <li><a href="#limites">Limites</a></li>
+    <li><a href="#tecnico">Arquivos e banco</a></li>
+  </ol>
+</nav>
+
+<main>
+
+<header class="capa">
+  <div class="eyebrow">AATR Transporte &amp; Logística</div>
+  <h1>Como funciona o acompanhamento de viagens</h1>
+  <p class="lead">O gestor cadastra a viagem. O motorista registra a saída, as paradas e a chegada pelo celular. O contratante acompanha tudo por um link com o código da viagem.</p>
+  <div class="meta"><span>PHP + MySQL, sem framework</span><span>Feito para hospedagem com cPanel</span><span>Versão de 27/08/2026, commit <span class="mono">ddcbd65</span></span></div>
+</header>
+
+<!-- 1 -->
+<section id="visao">
+  <h2>Visão geral</h2>
+  <p>São três pessoas, cada uma com a sua tela. Só o gestor e o motorista precisam de senha. O contratante entra com o código da viagem.</p>
+  <div class="papeis">
+    <div class="papel">
+      <div class="quem">Gestor</div>
+      <div class="onde">/admin</div>
+      <p>Cadastra a viagem: contratante e o WhatsApp dele, origem, destino, motorista, veículo e carga. Cadastra os motoristas e acompanha cada viagem.</p>
+    </div>
+    <div class="papel">
+      <div class="quem">Motorista</div>
+      <div class="onde">/motorista.php</div>
+      <p>Vê só as próprias viagens. Aperta <b>Iniciar viagem</b>, envia a localização quantas vezes quiser e aperta <b>Cheguei no destino</b>.</p>
+    </div>
+    <div class="papel">
+      <div class="quem">Contratante</div>
+      <div class="onde">/rastreio.php?codigo=AATR-4417-BR</div>
+      <p>Abre o link que chega pelo WhatsApp e vê a rota, os quilômetros, a barra de andamento e a linha do tempo da viagem.</p>
+    </div>
+  </div>
+  <div class="nota"><b>O registro vem antes da mensagem.</b> Cada toque do motorista grava no banco e só depois abre o WhatsApp. Se ele esquecer de apertar "enviar" na conversa, o contratante vê o registro na página do mesmo jeito.</div>
+</section>
+
+<!-- 2 -->
+<section id="ciclo">
+  <h2>O ciclo de uma viagem</h2>
+  <p>Toda viagem está em um de quatro estados. Cada mudança de estado vira um item na linha do tempo que o contratante enxerga.</p>
+  <div class="fluxo" role="img" aria-label="Aguardando início passa para Em viagem quando o motorista aperta Iniciar, e para Concluída quando ele aperta Cheguei no destino. O gestor pode cancelar e reabrir.">
+    <div class="fluxo-linha">
+      <span class="est ag">Aguardando início</span>
+      <span class="seta">motorista aperta<br>Iniciar viagem</span>
+      <span class="est ev">Em viagem</span>
+      <span class="seta">motorista aperta<br>Cheguei no destino</span>
+      <span class="est co">Concluída</span>
+    </div>
+    <div class="fluxo-notas">
+      <span><span class="est ca" style="padding:2px 10px">Cancelada</span> &nbsp;o gestor cancela em qualquer estado.</span>
+      <span><b>Reabrir</b> (gestor) devolve uma viagem concluída ou cancelada para "Aguardando início" e apaga as datas de saída e chegada. Os registros antigos continuam na linha do tempo, seguidos de "Viagem reaberta pela programação".</span>
+      <span>Durante a viagem, o motorista envia posições e o gestor publica recados. Nenhum dos dois muda o estado.</span>
+    </div>
+  </div>
+  <div class="tabela">
+    <table>
+      <thead><tr><th>Item da linha do tempo</th><th>Quem gera</th><th>Quando</th></tr></thead>
+      <tbody>
+        <tr><td>🚦 Viagem iniciada em &lt;origem&gt;</td><td>Motorista</td><td>Ao apertar Iniciar viagem</td></tr>
+        <tr><td>📍 Posição atualizada (ou o recado dele)</td><td>Motorista</td><td>A cada envio de localização, com link para o mapa e quanto falta</td></tr>
+        <tr><td>📦 Chegada em &lt;destino&gt;</td><td>Motorista</td><td>Ao apertar Cheguei no destino</td></tr>
+        <tr><td>• Recado da programação</td><td>Gestor</td><td>Quando ele publica um recado, cancela ou reabre a viagem</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- 3 -->
+<section id="gestor">
+  <h2>Gestor</h2>
+  <p>O painel fica em <code>/admin</code>. Entra com e-mail e senha. O primeiro gestor é criado na instalação.</p>
+
+  <h3>Viagens</h3>
+  <p>A tela inicial lista todas as viagens: primeiro as em andamento, depois as aguardando início, as concluídas e as canceladas. Dá para filtrar por estado e buscar por código, contratante, origem ou destino.</p>
+
+  <h3>Cadastrar uma viagem</h3>
+  <div class="tabela">
+    <table>
+      <thead><tr><th>Campo</th><th>Como funciona</th></tr></thead>
+      <tbody>
+        <tr><td>Código da viagem</td><td>Em branco, o sistema gera um livre no formato <code>AATR-1234-BR</code>. É a chave de acesso do contratante, então prefira códigos pouco óbvios.</td></tr>
+        <tr><td>Motorista</td><td>Só ele verá essa viagem no celular.</td></tr>
+        <tr><td>Contratante e WhatsApp</td><td>O WhatsApp é para onde as mensagens do motorista vão. O motorista não digita número nenhum.</td></tr>
+        <tr><td>Carregamento em / Descarga em</td><td>Escreva como num endereço, por exemplo <code>Jundiaí SP</code> e <code>Uberlândia MG</code>.</td></tr>
+        <tr><td>Distância (km) e tempo (minutos)</td><td>Com <b>Calcular distância e tempo pela rota</b> marcado, o sistema preenche sozinho (veja <a href="#calculos">Distância e previsão</a>). O que você digitar sempre vence.</td></tr>
+        <tr><td>Veículo, peso (t), carga</td><td>Aparecem para o contratante e na mensagem do WhatsApp.</td></tr>
+        <tr><td>Previsão de carregamento</td><td>Permite mostrar previsão de chegada antes mesmo de o caminhão sair.</td></tr>
+        <tr><td>Latitude e longitude</td><td>Opcionais. Use quando o endereço não é encontrado no mapa. Têm prioridade sobre a busca pelo nome.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>Acompanhar uma viagem</h3>
+  <ul class="limpa">
+    <li>O <b>link do contratante</b>, pronto para copiar e mandar.</li>
+    <li>A linha do tempo ao vivo, com os registros do motorista e os seus marcados como "pela programação".</li>
+    <li><b>Publicar um recado</b> na linha do tempo, por exemplo "descarga reagendada para amanhã às 8h".</li>
+    <li><b>Cancelar</b>, <b>Reabrir</b> ou <b>Excluir</b> a viagem. Excluir apaga a viagem e toda a linha do tempo, sem volta.</li>
+  </ul>
+
+  <h3>Motoristas</h3>
+  <p>Em <b>Motoristas</b>, o gestor cria um acesso para cada um: nome, código de acesso (ex.: <code>joao.silva</code>), senha, veículo e telefone. A senha fica criptografada e ninguém a lê de volta. Se o motorista esquecer, o gestor define uma nova. <b>Desativar</b> um motorista derruba a sessão dele na hora.</p>
+
+  <h3>Trocar senha</h3>
+  <p>Em <b>Trocar senha</b>, o gestor troca a própria senha informando a atual.</p>
+</section>
+
+<!-- 4 -->
+<section id="motorista">
+  <h2>Motorista</h2>
+  <p>Entra em <code>/motorista.php</code> com o código e a senha que a programação passou. A viagem inteira se resume a quatro toques:</p>
+  <ol class="passos">
+    <li><span><b>Escolher a viagem.</b> Aparecem só as dele que ainda não terminaram, a em andamento primeiro.</span></li>
+    <li><span><b>Iniciar viagem.</b> Registra a saída e abre o WhatsApp do contratante com a mensagem pronta.</span></li>
+    <li><span><b>Pegar localização</b>, escrever um recado se quiser, e <b>Enviar pelo WhatsApp</b>. Pode repetir quantas vezes quiser no trajeto.</span></li>
+    <li><span><b>Cheguei no destino.</b> O celular pede confirmação, porque isso encerra a viagem e não dá para desfazer pelo celular.</span></li>
+  </ol>
+  <div class="duas">
+    <div style="display:grid;gap:14px;min-width:0">
+      <p>A mensagem sai sem acentos, para não quebrar em aparelho antigo. Leva o código, a rota, o motorista, o veículo, o horário e o link de acompanhamento. No envio de localização entram também a precisão do GPS, quanto falta e o ponto no mapa.</p>
+      <div class="nota atencao"><b>O GPS exige HTTPS.</b> Com o site em <code>http://</code>, o navegador não libera a localização e o botão não funciona. Em teste local, <code>localhost</code> funciona; o IP da rede local não.</div>
+    </div>
+    <div>
+      <div class="zap">AATR Transporte e Logistica
+Localizacao atual da sua carga
+
+Viagem: AATR-4417-BR
+Rota: Jundiai SP -> Uberlandia MG
+Motorista: Joao Silva
+Veiculo: Scania R450 graneleiro
+Horario: 26/08/2026 as 13:42
+Precisao: aprox. 12 m
+Falta aprox.: 126 km
+Obs.: Parada para almoco em Ribeirao Preto
+
+Ponto no mapa: https://www.google.com/maps?q=-21.177,-47.810
+
+Acompanhe a viagem: https://www.aatrtransporte.com.br/rastreio.php?codigo=AATR-4417-BR</div>
+      <div class="legenda">Exemplo de mensagem de localização (dados fictícios).</div>
+    </div>
+  </div>
+</section>
+
+<!-- 5 -->
+<section id="contratante">
+  <h2>Contratante</h2>
+  <p>A página <code>/rastreio.php?codigo=…</code> não pede login: o código é a chave. Ela mostra:</p>
+  <ul class="limpa">
+    <li>origem, destino, distância e tempo de viagem;</li>
+    <li>uma barra com o caminhão andando conforme as posições enviadas;</li>
+    <li>previsão de chegada, com a explicação de onde ela saiu;</li>
+    <li>a linha do tempo completa, com link para o mapa em cada posição;</li>
+    <li>um botão para falar com a operação da AATR no WhatsApp.</li>
+  </ul>
+  <p>A página confere o servidor a cada 45 segundos e só recarrega quando algo mudou. O campo de rastreio da página inicial do site consulta o mesmo banco e leva para essa página.</p>
+  <div class="nota"><b>O que a página pública nunca mostra:</b> o telefone do contratante e o código de acesso do motorista.</div>
+</section>
+
+<!-- 6 -->
+<section id="calculos">
+  <h2>Distância, tempo e previsão</h2>
+  <h3>Distância e tempo da rota</h3>
+  <p>Ao salvar a viagem com o cálculo marcado, o sistema tenta nesta ordem e só preenche campos que estiverem em branco:</p>
+  <ol class="passos">
+    <li><span><b>Rota real de estrada.</b> Encontra as cidades no mapa (Nominatim/OpenStreetMap) e pede a rota ao OSRM. Os dois são públicos e gratuitos.</span></li>
+    <li><span><b>Estimativa.</b> Se o serviço de rota não responder, usa a distância em linha reta multiplicada por 1,25. O painel avisa que é estimativa.</span></li>
+    <li><span><b>Manual.</b> Se nem as cidades forem encontradas, o gestor preenche. O que ele digitar sempre tem a palavra final.</span></li>
+  </ol>
+  <p>O tempo de viagem nunca usa o tempo de carro do OSRM. Ele é recalculado a 64 km/h, a média de carga pesada em rodovia configurada no sistema.</p>
+
+  <h3>Quanto falta e a barra de andamento</h3>
+  <p>A cada posição enviada, o sistema calcula a distância em linha reta até o destino, multiplica por 1,25 e nunca passa da distância total. A barra segue essa conta:</p>
+  <div class="tabela">
+    <table>
+      <thead><tr><th>Situação</th><th>Barra</th></tr></thead>
+      <tbody>
+        <tr><td>Aguardando início ou cancelada</td><td class="num">0%</td></tr>
+        <tr><td>Iniciou, ainda sem posição</td><td class="num">6%</td></tr>
+        <tr><td>Em viagem, com posição</td><td class="num">entre 4% e 97%, conforme o que falta</td></tr>
+        <tr><td>Concluída</td><td class="num">100%</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>Previsão de chegada</h3>
+  <p>Previsão = ponto de partida + tempo de viagem. O ponto de partida é a hora real de saída, se o caminhão já saiu, ou a previsão de carregamento, se ainda não saiu. Um atraso no carregamento empurra a chegada sozinho. Sem tempo de viagem, ou sem nenhum ponto de partida, a página diz que não há previsão em vez de inventar uma data.</p>
+  <div class="tabela">
+    <table>
+      <thead><tr><th>Exemplo, viagem de 9h30</th><th>Previsão</th></tr></thead>
+      <tbody>
+        <tr><td>Carregamento 26/08 08:00, ainda não saiu</td><td class="num">26/08 17:30</td></tr>
+        <tr><td>Saiu de verdade às 09:12</td><td class="num">26/08 18:42</td></tr>
+        <tr><td>Carregamento às 22:00</td><td class="num">27/08 07:30</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- 7 -->
+<section id="regras">
+  <h2>Regras que o servidor garante</h2>
+  <p>O celular só pede. Quem decide se a ação vale é o servidor, então nada disso depende de esconder botão na tela.</p>
+  <div class="tabela">
+    <table>
+      <thead><tr><th>Ação do motorista</th><th>Aguardando início</th><th>Em viagem</th><th>Concluída</th><th>Cancelada</th></tr></thead>
+      <tbody>
+        <tr><td>Iniciar viagem</td><td class="sim">aceita</td><td class="nao">recusa</td><td class="nao">recusa</td><td class="nao">recusa</td></tr>
+        <tr><td>Enviar localização</td><td class="nao">recusa</td><td class="sim">aceita</td><td class="nao">recusa</td><td class="nao">recusa</td></tr>
+        <tr><td>Cheguei no destino</td><td class="nao">recusa</td><td class="sim">aceita</td><td class="nao">recusa</td><td class="nao">recusa</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <ul class="limpa">
+    <li>Viagem de outro motorista: recusada com "Esta viagem está atribuída a outro motorista".</li>
+    <li>Dois toques seguidos em Iniciar ou em Cheguei: só o primeiro vale, sem item duplicado na linha do tempo.</li>
+    <li>Localização fora do Brasil, ou zerada: recusada, com pedido para pegar o GPS de novo.</li>
+  </ul>
+</section>
+
+<!-- 8 -->
+<section id="seguranca">
+  <h2>Segurança</h2>
+  <ul class="limpa">
+    <li>Senhas gravadas com <code>password_hash</code> (bcrypt). Ninguém as lê de volta.</li>
+    <li>Não existe usuário nem senha de fábrica. O repositório é público, e nada nele serve de acesso.</li>
+    <li>8 senhas erradas para o mesmo usuário travam o login por 15 minutos. Por IP o limite é 40, porque motoristas no 4G dividem o mesmo IP da operadora.</li>
+    <li>Todas as consultas ao banco usam <i>prepared statements</i>, o que impede injeção de SQL.</li>
+    <li>Formulários do painel e ações do motorista exigem token CSRF.</li>
+    <li>Cookie de sessão <code>httpOnly</code>, <code>SameSite=Lax</code> e seguro quando em HTTPS.</li>
+    <li>O <code>.htaccess</code> bloqueia o acesso direto a <code>inc/</code>, <code>sql/</code> e <code>config.php</code>.</li>
+  </ul>
+</section>
+
+<!-- 9 -->
+<section id="instalacao">
+  <h2>Instalação</h2>
+  <p>O passo a passo completo está no <code>INSTALAR.md</code>. Em resumo:</p>
+  <ol class="passos">
+    <li><span>Subir os arquivos para o <code>public_html</code>, mantendo as pastas.</span></li>
+    <li><span>Criar o banco e o usuário no cPanel e importar <code>sql/aatr.sql</code> pelo phpMyAdmin. Ele cria só as cinco tabelas.</span></li>
+    <li><span>Criar o <code>config.local.php</code> no servidor com os dados reais (tabela abaixo).</span></li>
+    <li><span>Ativar o HTTPS e ligar <code>FORCAR_HTTPS</code>. Sem certificado, o GPS do motorista não funciona.</span></li>
+    <li><span>Abrir <code>/instalar.php</code>, criar o gestor com a sua senha e <b>apagar o instalar.php</b>. O painel avisa enquanto ele existir.</span></li>
+    <li><span>Cadastrar os motoristas no painel.</span></li>
+  </ol>
+  <div class="tabela">
+    <table>
+      <thead><tr><th>Configuração</th><th>Padrão</th><th>Para que serve</th></tr></thead>
+      <tbody>
+        <tr><td><code>DB_HOST</code>, <code>DB_NAME</code>, <code>DB_USER</code>, <code>DB_PASS</code></td><td>—</td><td>Acesso ao MySQL. Só no <code>config.local.php</code>, nunca no git.</td></tr>
+        <tr><td><code>SITE_URL</code></td><td>https://www.aatrtransporte.com.br</td><td>Monta o link de rastreio da mensagem. Errado, o contratante recebe link quebrado.</td></tr>
+        <tr><td><code>WHATSAPP_EMPRESA</code></td><td class="num">5511969104308</td><td>Botão "fale com a operação". Só dígitos.</td></tr>
+        <tr><td><code>FORCAR_HTTPS</code></td><td>false</td><td>Redireciona http para https. Ligue depois do certificado.</td></tr>
+        <tr><td><code>ROTA_ONLINE</code></td><td>true</td><td>Desligado, o sistema não consulta mapas e tudo fica manual.</td></tr>
+        <tr><td><code>VELOCIDADE_MEDIA</code></td><td class="num">64 km/h</td><td>Base do tempo de viagem.</td></tr>
+        <tr><td><code>FATOR_ESTRADA</code></td><td class="num">1,25</td><td>Converte linha reta em distância de estrada.</td></tr>
+        <tr><td><code>LOGIN_MAX_TENTATIVAS</code> / <code>LOGIN_JANELA_MIN</code></td><td class="num">8 / 15 min</td><td>Trava de senha errada.</td></tr>
+        <tr><td><code>APP_DEBUG</code></td><td>false</td><td>Mostra o erro real. Só durante a investigação, depois volte para false.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- 10 -->
+<section id="limites">
+  <h2>O que o sistema não faz</h2>
+  <ul class="limpa">
+    <li><b>A posição não é contínua.</b> Fica registrado onde o motorista estava quando apertou o botão. Para ver o caminhão andando em tempo real, use a localização em tempo real do próprio WhatsApp, em paralelo.</li>
+    <li><b>"Quanto falta" é estimativa.</b> É linha reta corrigida, útil para dar noção, mas otimista em rota com muita curva.</li>
+    <li><b>Os KM da rota vêm de um serviço público feito para carro.</b> Erra alguns por cento para menos em rota longa: Jundiaí → Uberlândia deu 535 km contra cerca de 575 km reais. Para número de contrato, digite na mão.</li>
+    <li><b>O código é a única chave do rastreio.</b> Quem tiver o código vê a viagem, como nas grandes transportadoras.</li>
+  </ul>
+</section>
+
+<!-- 11 -->
+<section id="tecnico">
+  <h2>Arquivos e banco de dados</h2>
+<pre class="bloco"><code>config.php            modelo de configuração, sem segredos
+config.local.php      dados reais (só no servidor, fora do git)
+instalar.php          cria o primeiro gestor; apagar depois
+index.html, main.js   site institucional e o campo de rastreio da home
+rastreio.php          página do contratante
+motorista.php/.js     área do motorista: login, GPS e os botões
+admin/                login, viagens, viagem, motoristas, senha, sair
+api/rastreio.php      GET  consulta pública por código (JSON)
+api/motorista.php     POST viagens | iniciar | posicao | chegada
+inc/db.php            conexão PDO
+inc/auth.php          sessão, login, CSRF e trava de tentativas
+inc/geo.php           mapa, rota e estimativas
+inc/viagem.php        regras da viagem, previsão e linha do tempo
+sql/aatr.sql          estrutura do banco (sem dados)</code></pre>
+  <div class="tabela">
+    <table>
+      <thead><tr><th>Tabela</th><th>Guarda</th></tr></thead>
+      <tbody>
+        <tr><td><code>gestores</code></td><td>Acessos do painel: nome, e-mail, senha criptografada, ativo.</td></tr>
+        <tr><td><code>motoristas</code></td><td>Código de acesso, senha criptografada, nome, veículo, telefone, ativo.</td></tr>
+        <tr><td><code>viagens</code></td><td>Código, motorista, contratante, origem e destino com coordenadas, km, minutos, de onde veio a rota, carga, estado e as datas de carregamento, saída e chegada.</td></tr>
+        <tr><td><code>eventos</code></td><td>A linha do tempo: tipo (criada, inicio, posicao, chegada, nota), texto, recado, coordenadas, precisão, km restantes e quem registrou.</td></tr>
+        <tr><td><code>login_tentativas</code></td><td>Senhas erradas por usuário e IP. Limpa sozinha após um dia.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<footer>Repositório: <a href="https://github.com/DiegoFreela/AATR-Logistica">github.com/DiegoFreela/AATR-Logistica</a> · Documento gerado a partir do código em novembro de 2026.</footer>
+</main>
+</div>
+</body>
+</html>
