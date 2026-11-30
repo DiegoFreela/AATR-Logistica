@@ -179,12 +179,16 @@
   /* ============================================================
      DIMENSIONADOR DE CARGA
      ============================================================ */
+  // t = carga útil aproximada (tabela de frota do site); m3 = volume de referência do baú
   const VEICULOS = [
-    { nome: 'Toco',    t: 7,  m3: 35,  nota: 'até 7 t e cerca de 8 pallets' },
-    { nome: 'Truck',   t: 14, m3: 50,  nota: 'até 14 t e cerca de 14 pallets' },
-    { nome: 'Carreta', t: 27, m3: 95,  nota: 'até 27 t e cerca de 28 pallets' },
-    { nome: 'Bitrem',  t: 37, m3: 120, nota: 'até 37 t, para rotas longas de alto volume' }
+    { nome: 'Toco',                 t: 6,  m3: 35,  nota: 'cerca de 6 t úteis, 2 eixos' },
+    { nome: 'Truck',                t: 14, m3: 50,  nota: 'cerca de 14 t úteis, 3 eixos' },
+    { nome: 'Bitruck',              t: 20, m3: 60,  nota: 'cerca de 20 t úteis, 4 eixos' },
+    { nome: 'Carreta simples',      t: 25, m3: 95,  nota: 'cerca de 25 t úteis, semirreboque de 2 eixos' },
+    { nome: 'Carreta trucada (LS)', t: 32, m3: 105, nota: 'cerca de 32 t úteis, semirreboque de 3 eixos' },
+    { nome: 'Bitrem',               t: 40, m3: 120, nota: 'cerca de 40 t úteis, 7 eixos' }
   ];
+  const LIMITE = VEICULOS[VEICULOS.length - 1].t;
 
   const szPeso = document.getElementById('szPeso');
   const szVol  = document.getElementById('szVol');
@@ -193,16 +197,18 @@
   const szTxt  = document.getElementById('sizerTxt');
   const szCta  = document.getElementById('sizerCta');
   let carroceria = 'bau';
+  let sugerido = null; // nome do veículo indicado, para levar ao formulário
 
   const dimensionar = () => {
     const p = parseFloat(szPeso.value) || 0;
     const v = parseFloat(szVol.value) || 0;
     const escolhido = VEICULOS.find(x => p <= x.t && v <= x.m3);
     const nomeCarroceria = carroceria === 'bau' ? 'baú' : 'grade baixa';
+    sugerido = escolhido ? escolhido.nome : null;
 
     if (!escolhido) {
       szOut.classList.add('over');
-      szVeic.textContent = 'Acima de 37 t';
+      szVeic.textContent = 'Acima de ' + LIMITE + ' t';
       szTxt.textContent = 'Nessa faixa dividimos em mais de uma viagem ou avaliamos equipamento especial. Fale com a operação.';
       return;
     }
@@ -232,9 +238,8 @@
       if (peso && szPeso.value) peso.value = szPeso.value;
       if (carr) carr.value = carroceria === 'bau' ? 'Baú' : 'Grade baixa';
       if (veic) {
-        const sugestao = szVeic.textContent.split(' ')[0];
-        const achou = Array.from(veic.options).find(o => o.value === sugestao);
-        veic.value = achou ? sugestao : 'Indicar pela AATR';
+        const achou = Array.from(veic.options).find(o => o.value === sugerido);
+        veic.value = achou ? sugerido : 'Indicar pela AATR';
       }
     });
     dimensionar();
