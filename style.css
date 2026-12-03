@@ -185,6 +185,72 @@ a{ text-decoration:none; }
   z-index:-1;
 }
 
+/* ---------- Topo com foto do caminhão ----------
+   A foto fica em hero-caminhao.jpg (raiz do site). Se o arquivo
+   não existir, aparece só o degradê azul de baixo. */
+.hero-photo{
+  position:absolute; inset:0; z-index:-2;
+  background:url("hero-caminhao.jpg") 72% center / cover no-repeat;
+}
+.hero-photo::after{
+  /* escurece a esquerda para o texto ler bem e funde a base com a próxima faixa */
+  content:""; position:absolute; inset:0;
+  background:
+    linear-gradient(90deg, rgba(6,26,46,.94) 0%, rgba(6,26,46,.78) 32%, rgba(6,26,46,.25) 60%, rgba(6,26,46,.05) 100%),
+    linear-gradient(to bottom, rgba(6,26,46,.55) 0%, transparent 22%, transparent 70%, rgba(6,26,46,.9) 100%);
+}
+.hero.has-photo{ min-height:100vh; min-height:100svh; display:flex; align-items:center; padding:150px 0 70px; }
+.hero.has-photo > .container{ width:100%; }
+.hero.has-photo .hero-road{ display:none; }
+.hero.has-photo .speed-field span{ opacity:.18; }
+.hero.has-photo .hero-copy .eyebrow,
+.hero.has-photo .lead-hero,
+.hero.has-photo .hero-marks{ text-shadow:0 2px 12px rgba(0,0,0,.45); }
+.hero.has-photo .lead-hero{ color:rgba(255,255,255,.9); }
+.hero.has-photo .hero-marks{ color:rgba(255,255,255,.85); }
+@media (min-width:992px){
+  /* No computador a foto ocupa a direita do topo (proporção 2:1) e se funde
+     com o azul pela esquerda, em cima e embaixo — o caminhão fica à direita
+     do texto, como no modelo. */
+  .hero-photo{
+    inset:auto 0 auto auto; top:50%; transform:translateY(-50%);
+    width:74%; aspect-ratio:2 / 1;
+    background-position:center; background-size:cover;
+    -webkit-mask-image:
+      linear-gradient(to right, transparent 0%, #000 26%),
+      linear-gradient(to bottom, transparent 0%, #000 8%, #000 84%, transparent 100%);
+    -webkit-mask-composite:source-in;
+            mask-image:
+      linear-gradient(to right, transparent 0%, #000 26%),
+      linear-gradient(to bottom, transparent 0%, #000 8%, #000 84%, transparent 100%);
+            mask-composite:intersect;
+  }
+  .hero-photo::after{
+    background:linear-gradient(90deg, rgba(6,26,46,.55) 0%, rgba(6,26,46,0) 35%);
+  }
+  .hero.has-photo .hero-copy{ max-width:560px; }
+  .hero.has-photo .hero-track-col{ align-self:flex-end; display:flex; justify-content:flex-end; }
+  .hero.has-photo .track-card{
+    max-width:440px; width:100%; padding:1.2rem 1.3rem; margin-bottom:-20px;
+    background:rgba(6,26,46,.78);
+  }
+  .hero.has-photo .track-hint,
+  .hero.has-photo .track-note{ display:none; }
+  .hero.has-photo .track-empty{ padding:.7rem .9rem; }
+  .hero.has-photo .track-result{ min-height:0; margin-top:1rem; }
+}
+@media (max-width:991.98px){
+  /* No celular/tablet a foto aparece inteira, como faixa logo abaixo do menu */
+  .hero-photo{
+    inset:auto 0 auto 0; top:70px; aspect-ratio:2 / 1;
+    background-size:cover; background-position:center;
+    -webkit-mask-image:linear-gradient(to bottom, #000 70%, transparent 100%);
+            mask-image:linear-gradient(to bottom, #000 70%, transparent 100%);
+  }
+  .hero-photo::after{ background:none; }
+  .hero.has-photo{ min-height:0; display:block; padding-top:calc(70px + 50vw + 8px); }
+}
+
 .speed-field{ position:absolute; inset:0; z-index:-1; }
 .speed-field span{
   position:absolute; top:var(--t); left:-260px;
